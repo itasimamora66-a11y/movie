@@ -1552,33 +1552,38 @@ impl MovieBoxClient {
             }
         }
 
-        // Step 4: play-info
+        // Step 4: resolve playback through the complete source-native pipeline.
+        // A direct play-info response is not the only supported path: MovieBox also
+        // resolves resource/v2, public website, legacy and UGC sources below.
         let t3 = Instant::now();
-        match self.get_play_info(&subject_id, season, episode).await {
-            Ok(json) => {
-                let releases = crate::providers::moviebox::adapt::moviebox_play_info_json_to_releases(
-                    &json,
-                    season,
-                    episode,
-                    self.user_agent(),
-                );
-                let passed = !releases.is_empty();
+        match <Self as crate::providers::ReleaseProvider>::episode_streams(
+            self, &subject_id, season, episode,
+        ).await {
+            Ok(releases) => {
+                let count = releases.len();
+                let sources = releases.iter()
+                    .map(|release| release.provider.label())
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .into_iter()
+                    .collect::<Vec<_>>()
+                    .join(", ");
                 steps.push(SelfTestStep {
-                    name: "play-info",
-                    passed,
+                    name: "playback resolution",
+                    passed: count > 0,
                     elapsed_ms: t3.elapsed().as_millis(),
-                    detail: format!("{} stream(s) parsed", releases.len()),
+                    detail: if count > 0 {
+                        format!("{count} stream(s) resolved via {sources}")
+                    } else {
+                        "0 stream(s) after resource, website, legacy and UGC fallback".to_string()
+                    },
                 });
             }
             Err(e) => {
                 steps.push(SelfTestStep {
-                    name: "play-info",
+                    name: "playback resolution",
                     passed: false,
                     elapsed_ms: t3.elapsed().as_millis(),
-                    detail: format!(
-                        "host_idx={} error={e}",
-                        self.active_base_idx.load(Ordering::Relaxed)
-                    ),
+                    detail: format!("playback resolver error: {e}"),
                 });
             }
         }
