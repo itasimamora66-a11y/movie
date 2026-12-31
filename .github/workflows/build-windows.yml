@@ -1,0 +1,32 @@
+name: Build MovieBox Desktop Windows
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'moviebox/**'
+      - '.github/workflows/build-windows.yml'
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.90.0
+      - name: Install WebView2 and build tools
+        run: choco install webview2-runtime -y
+      - name: Install frontend dependencies
+        working-directory: desktop
+        run: npm install
+      - name: Build installers
+        working-directory: desktop
+        run: npm run tauri -- build
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: MovieBox-Desktop-Windows-Installer
+          path: desktop/src-tauri/target/release/bundle/**/*
