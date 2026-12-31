@@ -1,0 +1,7 @@
+Source preservation notes
+=========================
+- moviebox/: copied from MovieBox-Tv-main/moviebox/ without source edits; used as a local Cargo dependency by the desktop backend.
+- android-tv/: original Android TV Kotlin/Jetpack Compose/Media3 wrapper included unchanged as reference source.
+- docs/screenshots/: original screenshots included unchanged.
+- build-apk.sh, build-rust.sh, README-SOURCE.md, LICENSE: retained from supplied source archive.
+- desktop/: new Windows GUI shell and Rust/Tauri bridge. No sample titles, invented catalog entries, or replacement provider endpoints are included.
