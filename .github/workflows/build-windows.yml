@@ -15,8 +15,6 @@ jobs:
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: 1.90.0
       - name: Install WebView2 and build tools
         run: choco install webview2-runtime -y
       - name: Install frontend dependencies
